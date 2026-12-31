@@ -1,0 +1,160 @@
+com.apple.xpc.launchd|2026-12-30 13:20:59.727591 (pid/13 [wifid]) <Notice>: uncorking exec source upfront
+com.apple.xpc.launchd|2026-12-30 13:20:59.727625 (pid/13 [wifid]) <Notice>: created
+2026-12-30 13:21:01.837975+0800 bluetoothd[20:265] [Server.Security] _BTKCGetDataCopy found keychain item for device Cloud Public Key Root with result 0 with accessgroup=com.apple.bluetooth
+2026-12-30 13:21:03.812 WirelessRadioManagerd[36:420] LogToFile read from preference FALSE
+2026-12-30 13:21:03.812 WirelessRadioManagerd[36:420] LogLevels read from preference 0x00070007
+2026-12-30 13:21:05.745766+0800 bluetoothd[20:385] [Server.Core] BT Stats for metric 'com.apple.Bluetooth.CBDiscoveryInfo' sent to CoreAnalytics with result 1
+2026-12-30 13:21:07.824761+0800 bluetoothd[20:385] [Server.XPC] Power state changed. PowerState:2 managerState:0 fUserAuthorization: 0. medicalDeviceorStateRestorationAppPendingTCC:0
+2026-12-30 13:21:09.836044+0800 SpringBoard[9:763] [logging] volume does not support data protection, stripping SQLITE_OPEN_FILEPROTECTION_* flags
+com.apple.xpc.launchd|2026-12-30 13:21:11.830775 (pid/82 [CalendarWidgetE]) <Notice>: Service stub created for com.apple.SiriTTSService.TrialProxy
+launchd|2026-12-30 13:21:13.513682 <Notice>: Flushed 42 logs [limit: 20]
+com.apple.xpc.launchd|2026-12-30 13:21:13.591039 (user/501) <Warning>: failed lookup: name = com.apple.kvsd, requestor = WeatherWidget[81], error = 3: No such process
+2026-12-30 13:21:15.753028+0800 powerd[11:432] [assertions] Process runningboardd.8 Released SystemIsActive "osservice<com.apple.amsaccountsd>8-92-41:com.apple.CFNetwork.StorageDB" age:00:00:01  id:51539640342 [System: PrevIdle SysAct]
+var_store: slot 0: generation 33 of 1798607027 seconds, 15760 entries, 183537376 bytes
+bt: THE CONTROLLER IS UP (QCA6390 SoC 0x400a0200, patch 0xd2b) and iOS's
+wifi: THE RADIO IS UP, 2.0 s after the kernel began on it
+var_store: 6469 directories, 2615 files (180989348 bytes), 6 links back in /private/var
+com.apple.xpc.launchd|2026-12-30 13:20:58.757113 <Notice>: hello
+com.apple.xpc.launchd|2026-12-30 13:20:58.761803 <Notice>: Darwin Bootstrapper Version 7.0.0: Mon Apr 17 16:36:10 PDT 2023; root:libxpc_executables-2462.120.4~11/launchd/RELEASE_ARM64
+com.apple.xpc.launchd|2026-12-30 13:20:58.762220 <Notice>: boot-args = debug=0x8 rd=md0 ufs_shared_pa=0x00000003ffee7000 epoch=1798608052 sb_delay=8 bootcpu=4 cpus=8 cs_enforcement_disable=1 board=instantnoodle board_gpu_zap=0x8e21a000 gpu=1 gl=1 adsp=1 adsp_m
+com.apple.xpc.launchd|2026-12-30 13:20:58.762275 <Notice>: Restore environment starting.
+com.apple.xpc.launchd|2026-12-30 13:20:58.768080 (system) <Notice>: entering ondemand mode
+com.apple.xpc.launchd|2026-12-30 13:20:58.769504 (system) <Notice>: created
+com.apple.xpc.launchd|2026-12-30 13:20:58.770844 (fsck) <Notice>: Skipping boot-task
+com.apple.xpc.launchd|2026-12-30 13:20:58.770916 (mount-phase-1) <Notice>: Skipping boot-task
+com.apple.xpc.launchd|2026-12-30 13:20:58.770958 (data-protection) <Notice>: Skipping boot-task
+com.apple.xpc.launchd|2026-12-30 13:20:58.771023 (finish-obliteration) <Notice>: Skipping boot-task
+com.apple.xpc.launchd|2026-12-30 13:20:58.771061 (detect-installed-roots) <Notice>: Skipping boot-task
+com.apple.xpc.launchd|2026-12-30 13:20:58.771187 (commit-boot-mode) <Notice>: Doing boot task
+com.apple.xpc.launchd|2026-12-30 13:20:58.771971 <Notice>: boot-mode committed: (null)
+com.apple.xpc.launchd|2026-12-30 13:20:58.772054 (restore-datapartition) <Notice>: Doing boot task
+com.apple.xpc.launchd|2026-12-30 13:20:58.773366 (restore-datapartition) <Notice>: optional boot task not present
+com.apple.xpc.launchd|2026-12-30 13:20:58.773480 (mount-phase-2) <Notice>: Skipping boot-task
+com.apple.xpc.launchd|2026-12-30 13:20:58.773525 (init-with-data-volume) <Notice>: Doing boot task
+com.apple.xpc.launchd|2026-12-30 13:20:58.774338 (MSUEarlyBootTask) <Notice>: Skipping boot-task
+com.apple.xpc.launchd|2026-12-30 13:20:58.774403 (fips) <Notice>: Skipping boot-task
+com.apple.xpc.launchd|2026-12-30 13:20:58.774438 (keybag) <Notice>: Skipping boot-task
+com.apple.xpc.launchd|2026-12-30 13:20:58.774482 (usermanagerd) <Notice>: Skipping boot-task
+com.apple.xpc.launchd|2026-12-30 13:20:58.774512 (dirs_cleaner) <Notice>: Skipping boot-task
+com.apple.xpc.launchd|2026-12-30 13:20:58.774607 <Notice>: launchd logging initialized. name: com.apple.xpc.launchd pid: 1
+com.apple.xpc.launchd|2026-12-30 13:20:58.774612 (xpcroleaccountd) <Notice>: Skipping boot-task
+com.apple.xpc.launchd|2026-12-30 13:20:58.774616 (init_featureflags) <Notice>: Skipping boot-task
+com.apple.xpc.launchd|2026-12-30 13:20:58.774620 (auearlyboot) <Notice>: Skipping boot-task
+com.apple.xpc.launchd|2026-12-30 13:20:58.774623 (tzinit) <Notice>: Skipping boot-task
+com.apple.xpc.launchd|2026-12-30 13:20:58.774626 (finish-restore) <Notice>: Skipping boot-task
+com.apple.xpc.launchd|2026-12-30 13:20:58.774630 (finish-demo-restore) <Notice>: Skipping boot-task
+com.apple.xpc.launchd|2026-12-30 13:20:58.777936 <Notice>: Flushed 29 logs [limit: 20]
+com.apple.xpc.launchd|2026-12-30 13:20:58.774737 (sysstatuscheck) <Notice>: Skipping boot-task
+com.apple.xpc.launchd|2026-12-30 13:20:58.774741 (prng_seedctl) <Notice>: Skipping boot-task
+com.apple.xpc.launchd|2026-12-30 13:20:58.774813 <Error>: Unable to open /System/Library/xpc/launchd.plist [2:No such file or directory]
+com.apple.xpc.launchd|2026-12-30 13:20:58.774818 (launchd_cache_loader) <Notice>: Skipping boot-task
+com.apple.xpc.launchd|2026-12-30 13:20:58.774821 <Error>: No MRM cache found
+com.apple.xpc.launchd|2026-12-30 13:20:58.774825 <Warning>: Unable to load cache
+com.apple.xpc.launchd|2026-12-30 13:20:58.774830 <Notice>: launchd UUID: BABC0C9D-BF6E-3513-8BA8-C8E876F3119A
+com.apple.xpc.launchd|2026-12-30 13:20:58.774832 (boot) <Notice>: Early boot complete. Continuing system boot.
+com.apple.xpc.launchd|2026-12-30 13:20:58.776361 (user/501) <Notice>: entering ondemand mode
+com.apple.xpc.launchd|2026-12-30 13:20:58.776402 (user/501) <Notice>: created
+com.apple.xpc.launchd|2026-12-30 13:20:58.776411 (system) <Notice>: entering bootstrap mode
+com.apple.xpc.launchd|2026-12-30 13:20:58.776417 (user/501) <Notice>: entering bootstrap mode
+com.apple.xpc.launchd|2026-12-30 13:20:58.798427 (com.apple.mediaartworkd) <Warning>: Unknown ProcessType: AdaptiveUtility
+com.apple.xpc.launchd|2026-12-30 13:20:58.798748 (com.apple.nanoregistryd) <Error>: Unknown key for plist importer (key: TransactionTimeLimitEnabled type: bool)
+com.apple.xpc.launchd|2026-12-30 13:20:58.800036 (user/501/com.apple.sharing.airdropui) <Notice>: service will attempt to elide xpcproxy
+com.apple.xpc.launchd|2026-12-30 13:20:58.800830 (com.apple.adid) <Error>: Unknown key for plist importer (key: adi-client type: string)
+com.apple.xpc.launchd|2026-12-30 13:20:58.800869 (com.apple.adid) <Error>: Unknown key for plist importer (key: CFBundleName type: string)
+com.apple.xpc.launchd|2026-12-30 13:20:58.800885 (com.apple.adid) <Error>: Unknown key for plist importer (key: com.apple.security.system-container type: bool)
+com.apple.xpc.launchd|2026-12-30 13:20:58.802845 (user/501/com.apple.replaykitangel) <Notice>: service will attempt to elide xpcproxy
+com.apple.xpc.launchd|2026-12-30 13:20:58.804505 (user/501/com.apple.proximitycontrold) <Notice>: service will attempt to elide xpcproxy
+com.apple.xpc.launchd|2026-12-30 13:20:58.804996 (com.apple.GSSCred) <Error>: Unknown key for plist importer (key: RunLoopType type: string)
+com.apple.xpc.launchd|2026-12-30 13:20:58.806276 (user/501/com.apple.assistivetouchd) <Notice>: service will attempt to elide xpcproxy
+com.apple.xpc.launchd|2026-12-30 13:20:58.810184 (com.apple.keychainsharingmessagingd) <Error>: Unknown key for plist importer (key: CFBundleName type: string)
+com.apple.xpc.launchd|2026-12-30 13:20:58.811877 (user/501/com.apple.ShortcutsUI) <Notice>: service will attempt to elide xpcproxy
+com.apple.xpc.launchd|2026-12-30 13:20:58.812139 (com.apple.awdd) <Error>: The ServiceIPC key is no longer respected. Please remove it.
+com.apple.xpc.launchd|2026-12-30 13:20:58.812405 (com.apple.wcd) <Error>: Unknown key for plist importer (key: TransactionTimeLimitEnabled type: bool)
+com.apple.xpc.launchd|2026-12-30 13:20:58.813300 (com.apple.backboardd) <Error>: Unknown key for plist importer (key: HighPriorityIO type: bool)
+com.apple.xpc.launchd|2026-12-30 13:20:58.813393 (com.apple.backboardd) <Notice>: This service is defined to be constantly running and is inherently inefficient.
+com.apple.xpc.launchd|2026-12-30 13:20:58.813461 (user/501) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.backboardd
+com.apple.xpc.launchd|2026-12-30 13:20:58.817326 (com.apple.managedconfiguration.profiled) <Error>: ThrottleInterval set to zero. You're not that important. Ignoring.
+com.apple.xpc.launchd|2026-12-30 13:20:58.820422 (com.apple.preboardservice_v2) <Error>: Invalid type for plist importer (key: Debug type: dictionary), accepted types: [bool]
+com.apple.xpc.launchd|2026-12-30 13:20:58.820472 (com.apple.preboardservice_v2) <Error>: Unknown key for plist importer (key: DEFAULT-OPTIONS type: dictionary)
+com.apple.xpc.launchd|2026-12-30 13:20:58.820487 (com.apple.preboardservice_v2) <Error>: Unknown key for plist importer (key: Info type: dictionary)
+com.apple.xpc.launchd|2026-12-30 13:20:58.820816 (com.apple.liveactivitiesd) <Error>: Invalid type for plist importer (key: ThrottleInterval type: string), accepted types: [integer]
+com.apple.xpc.launchd|2026-12-30 13:20:58.822089 (user/501/com.apple.UserEventAgent-System) <Notice>: internal event: WILL_SPAWN, code = 0
+com.apple.xpc.launchd|2026-12-30 13:20:58.822154 (user/501/com.apple.UserEventAgent-System) <Notice>: service state: spawn scheduled
+com.apple.xpc.launchd|2026-12-30 13:20:58.822170 (user/501/com.apple.UserEventAgent-System) <Notice>: service state: spawning
+com.apple.xpc.launchd|2026-12-30 13:20:58.822308 <Warning>: kpersona_find_by_type() failed with ret -1 errno 3 - No such process
+com.apple.xpc.launchd|2026-12-30 13:20:58.822347 (user/501) <Error>: Unable to find persona with type 6: 3 - No such process
+com.apple.xpc.launchd|2026-12-30 13:20:58.822367 (user/501/com.apple.UserEventAgent-System) <Notice>: launching: system support
+com.apple.xpc.launchd|2026-12-30 13:20:58.824615 (user/501/com.apple.UserEventAgent-System [7]) <Notice>: xpcproxy spawned with pid 7
+com.apple.xpc.launchd|2026-12-30 13:20:58.824682 (user/501/com.apple.UserEventAgent-System [7]) <Notice>: internal event: SPAWNED, code = 0
+com.apple.xpc.launchd|2026-12-30 13:20:58.824695 (user/501/com.apple.UserEventAgent-System [7]) <Notice>: service state: xpcproxy
+com.apple.xpc.launchd|2026-12-30 13:20:58.824978 (user/501) <Notice>: pending spawn, domain in on-demand-only mode: com.hakios.wifi
+com.apple.xpc.launchd|2026-12-30 13:20:58.826508 (user/501/com.apple.trustd) <Warning>: (lint): _PanicOnCrash key: AutomationOnly not enabled in the current environment
+com.apple.xpc.launchd|2026-12-30 13:20:58.830089 (user/501) <Notice>: pending spawn, domain in on-demand-only mode: com.hakios.varstore
+com.apple.xpc.launchd|2026-12-30 13:20:58.830602 (com.apple.familycircled) <Error>: Unknown key for plist importer (key: EnvironmentalVariables type: dictionary)
+com.apple.xpc.launchd|2026-12-30 13:20:58.830871 (com.apple.fairplaydeviceidentityd) <Error>: Disallowing environment variable: DYLD_PAGEIN_LINKING
+com.apple.xpc.launchd|2026-12-30 13:20:58.832903 (com.apple.searchd) <Error>: Unknown key for plist importer (key: NO_StandardOutPath type: string)
+com.apple.xpc.launchd|2026-12-30 13:20:58.832953 (com.apple.searchd) <Error>: Unknown key for plist importer (key: NO_StandardErrorPath type: string)
+com.apple.xpc.launchd|2026-12-30 13:20:58.833653 (com.apple.familynotification) <Error>: Unknown key for plist importer (key: EnvironmentalVariables type: dictionary)
+com.apple.xpc.launchd|2026-12-30 13:20:58.833968 (user/501/com.apple.dt.remotepairingdeviced) <Warning>: (lint): _PanicOnCrash key: AutomationOnly not enabled in the current environment
+com.apple.xpc.launchd|2026-12-30 13:20:58.836859 (com.apple.DMHelper) <Error>: ThrottleInterval set to zero. You're not that important. Ignoring.
+com.apple.xpc.launchd|2026-12-30 13:20:58.838427 (user/501/com.apple.CarPlayApp) <Notice>: service will attempt to elide xpcproxy
+com.apple.xpc.launchd|2026-12-30 13:20:58.838951 (user/501/com.apple.calaccessd) <Warning>: (lint): The HideUntilCheckIn property is an architectural performance issue. Please transition away from it.
+com.apple.xpc.launchd|2026-12-30 13:20:58.839113 (com.apple.memory-maintenance) <Error>: Unknown key for plist importer (key: com.apple.private.memoryinfo type: bool)
+com.apple.xpc.launchd|2026-12-30 13:20:58.840968 (com.apple.bluetoothd) <Error>: Unknown key for plist importer (key: SuccessfulExit type: bool)
+com.apple.xpc.launchd|2026-12-30 13:20:58.841122 (user/501) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.bluetoothd
+com.apple.xpc.launchd|2026-12-30 13:20:58.842598 (com.apple.FileProvider) <Error>: Unknown key for plist importer (key: com.apple.xpc.activity type: dictionary)
+com.apple.xpc.launchd|2026-12-30 13:20:58.844042 (user/501/com.apple.PaperBoard) <Notice>: service will attempt to elide xpcproxy
+com.apple.xpc.launchd|2026-12-30 13:20:58.845438 (user/501/com.apple.TextInput.kbd) <Notice>: service will attempt to elide xpcproxy
+com.apple.xpc.launchd|2026-12-30 13:20:58.845668 (com.apple.AdminLite) <Error>: ThrottleInterval set to zero. You're not that important. Ignoring.
+com.apple.xpc.launchd|2026-12-30 13:20:58.846220 (com.apple.icloud.fmfd) <Error>: The Debug key is no longer respected. Please remove it.
+com.apple.xpc.launchd|2026-12-30 13:20:58.846958 (com.apple.idsfoundation.IDSRemoteURLConnectionAgent) <Error>: Unknown key for plist importer (key: EnablePressureExit type: bool)
+com.apple.xpc.launchd|2026-12-30 13:20:58.849827 (com.apple.SpringBoard) <Error>: Unknown key for plist importer (key: HighPriorityIO type: bool)
+com.apple.xpc.launchd|2026-12-30 13:20:58.849890 (user/501/com.apple.SpringBoard) <Warning>: (lint): The HideUntilCheckIn property is an architectural performance issue. Please transition away from it.
+com.apple.xpc.launchd|2026-12-30 13:20:58.850024 <Notice>: Last log repeated 1 times
+com.apple.xpc.launchd|2026-12-30 13:20:58.849967 (com.apple.SpringBoard) <Notice>: This service is defined to be constantly running and is inherently inefficient.
+com.apple.xpc.launchd|2026-12-30 13:20:58.850763 (user/501/com.apple.SpringBoard) <Notice>: service will attempt to elide xpcproxy
+com.apple.xpc.launchd|2026-12-30 13:20:58.851849 (com.apple.peopled) <Error>: Unknown key for plist importer (key: EnvironmentalVariables type: dictionary)
+com.apple.xpc.launchd|2026-12-30 13:20:58.852146 (user/501) <Notice>: pending spawn, domain in on-demand-only mode: com.hakios.demo
+com.apple.xpc.launchd|2026-12-30 13:20:58.853064 (user/501/com.apple.PosterBoard) <Notice>: service will attempt to elide xpcproxy
+com.apple.xpc.launchd|2026-12-30 13:20:58.854485 (com.apple.certui.relay) <Error>: ThrottleInterval set to zero. You're not that important. Ignoring.
+com.apple.xpc.launchd|2026-12-30 13:20:58.855899 (user/501/com.apple.fullkeyboardaccess) <Notice>: service will attempt to elide xpcproxy
+com.apple.xpc.launchd|2026-12-30 13:20:58.857804 (user/501/com.apple.InputUI) <Notice>: service will attempt to elide xpcproxy
+com.apple.xpc.launchd|2026-12-30 13:20:58.858436 (com.apple.absd) <Error>: Unknown key for plist importer (key: CFBundleName type: string)
+com.apple.xpc.launchd|2026-12-30 13:20:58.859563 (user/501/com.apple.ReportMemoryException) <Error>: (lint): Unrecognized MachService property: DrainMessagesOnCrash
+com.apple.xpc.launchd|2026-12-30 13:20:58.860669 <Notice>: Last log repeated 1 times
+com.apple.xpc.launchd|2026-12-30 13:20:58.860617 (com.apple.wifid) <Notice>: This service is defined to be constantly running and is inherently inefficient.
+com.apple.xpc.launchd|2026-12-30 13:20:58.860684 (user/501) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.wifid
+com.apple.xpc.launchd|2026-12-30 13:20:58.863488 (user/501/com.apple.AccessibilityUIServer) <Notice>: service will attempt to elide xpcproxy
+com.apple.xpc.launchd|2026-12-30 13:20:58.865075 (com.apple.healthd) <Error>: ThrottleInterval set to zero. You're not that important. Ignoring.
+com.apple.xpc.launchd|2026-12-30 13:20:58.865139 (com.apple.healthd) <Error>: Unknown key for plist importer (key: CFBundleAllowMixedLocalizations type: bool)
+com.apple.xpc.launchd|2026-12-30 13:20:58.866082 (com.apple.AuthenticationServicesCore.AuthenticationServicesAgent) <Error>: Unknown key for plist importer (key: EnabledPressureExit type: bool)
+com.apple.xpc.launchd|2026-12-30 13:20:58.866374 (com.apple.powerd) <Notice>: This service is defined to be constantly running and is inherently inefficient.
+com.apple.xpc.launchd|2026-12-30 13:20:58.866412 (user/501) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.powerd
+com.apple.xpc.launchd|2026-12-30 13:20:58.868964 (com.apple.seld) <Warning>: Service has increased maximum shutdown time to 45 seconds. This will create a poor experience for the user.
+com.apple.xpc.launchd|2026-12-30 13:20:58.869459 (com.apple.FileCoordination) <Error>: Unknown key for plist importer (key: TransactionTimeLimitEnabled type: bool)
+com.apple.xpc.launchd|2026-12-30 13:20:58.870627 (com.apple.nanoprefsyncd.2) <Error>: Unknown key for plist importer (key: AfterInitialDemand type: bool)
+com.apple.xpc.launchd|2026-12-30 13:20:58.871442 (user/501/com.apple.PassbookUISceneService) <Notice>: service will attempt to elide xpcproxy
+com.apple.xpc.launchd|2026-12-30 13:20:58.872065 (com.apple.atc) <Error>: Unknown key for plist importer (key: com.apple.security.exception.mach-lookup.global-name type: array)
+com.apple.xpc.launchd|2026-12-30 13:20:58.873650 (user/501/com.apple.VoiceOverTouch) <Notice>: service will attempt to elide xpcproxy
+com.apple.xpc.launchd|2026-12-30 13:20:58.876339 (user/501/com.apple.containermanagerd) <Warning>: (lint): _PanicOnCrash key: InternalOnly not enabled in the current environment
+com.apple.xpc.launchd|2026-12-30 13:20:58.876494 (user/501) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.containermanagerd
+com.apple.xpc.launchd|2026-12-30 13:20:58.877977 (com.apple.sysdiagnose_helper) <Error>: Unknown key for plist importer (key: EfficiencyMode type: string)
+com.apple.xpc.launchd|2026-12-30 13:20:58.878711 (com.apple.Maps.mapspushd) <Error>: Unknown key for plist importer (key: SBMachServices type: array)
+com.apple.xpc.launchd|2026-12-30 13:20:58.879464 (user/501/com.apple.checkerboard) <Error>: Could not import service from caller: path = /redwood/LaunchDaemons/com.apple.checkerboard.plist, caller = launchd.darwin[1], error = 138: Service cannot be loaded on t
+com.apple.xpc.launchd|2026-12-30 13:20:58.880527 (user/501/com.apple.ClarityBoard) <Notice>: Did not import service from caller: path = /redwood/LaunchDaemons/com.apple.ClarityBoard.plist, caller = launchd.darwin[1], error = 152: Service cannot load in current
+com.apple.xpc.launchd|2026-12-30 13:20:58.880735 (user/501/com.apple.remotemanagementd) <Warning>: The endpoint "com.apple.aps.remotemanagementd.http.apns-dev" defined in plist already exists and is owned by: com.apple.RemoteManagementAgent
+com.apple.xpc.launchd|2026-12-30 13:20:58.880753 (user/501/com.apple.remotemanagementd) <Warning>: The endpoint "com.apple.aps.remotemanagementd.http.apns-prod" defined in plist already exists and is owned by: com.apple.RemoteManagementAgent
+com.apple.xpc.launchd|2026-12-30 13:20:58.880933 (com.apple.followupd) <Error>: Unknown key for plist importer (key: TransactionTimeLimitTimeoutDelta type: int64)
+com.apple.xpc.launchd|2026-12-30 13:20:58.881153 (com.apple.chronod) <Error>: Invalid type for plist importer (key: ThrottleInterval type: string), accepted types: [integer]
+com.apple.xpc.launchd|2026-12-30 13:20:58.884064 (com.apple.distnoted.xpc.daemon) <Notice>: This service is defined to be constantly running and is inherently inefficient.
+com.apple.xpc.launchd|2026-12-30 13:20:58.884154 (user/501) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.distnoted.xpc.daemon
+com.apple.xpc.launchd|2026-12-30 13:20:58.887017 (user/501/com.apple.MediaRemoteUI) <Notice>: service will attempt to elide xpcproxy
+com.apple.xpc.launchd|2026-12-30 13:20:58.891092 (com.apple.mediaserverd) <Notice>: This service is defined to be constantly running and is inherently inefficient.
+com.apple.xpc.launchd|2026-12-30 13:20:58.891484 (user/501) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.mediaserverd
+com.apple.xpc.launchd|2026-12-30 13:20:58.892217 (user/501/com.apple.remoted) <Warning>: (lint): _PanicOnCrash key: AutomationOnly not enabled in the current environment
+com.apple.xpc.launchd|2026-12-30 13:20:58.892254 (user/501/com.apple.remoted) <Warning>: (lint): The HideUntilCheckIn property is an architectural performance issue. Please transition away from it.
+com.apple.xpc.launchd|2026-12-30 13:20:58.892497 (user/501) <Notice>: pending spawn, domain in on-demand-only mode: com.apple.remoted
+com.apple.xpc.launchd|2026-12-30 13:20:58.894668 (user/501/com.apple.iapd) <Warning>: (lint): The HideUntilCheckIn property is an architectural performance issue. Please transition away from it.
+com.apple.xpc.launchd|2026-12-30 13:20:58.895716 <Notice>: Last log repeated 1 times
+com.apple.xpc.launchd|2026-12-30 13:20:58.895663 (user/501/com.apple.commandandcontrol) <Notice>: service will attempt to elide xpcproxy
+com.apple.xpc.launchd|2026-12-30 13:20:58.896724 (com.apple.sysdiagnose) <Error>: Unknown key for plist importer (key: EfficiencyMode type: string)

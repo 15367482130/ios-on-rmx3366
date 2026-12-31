@@ -1,254 +1,182 @@
-# ios-on-rmx3366 — 在 realme RMX3366（骁龙 870 / kona）上跑 iOS 16.5 用户态
+# RMX3366_HackiOS
 
-把 **iOS 16.5 的 Darwin 用户态（XNU 8796.121.2 / Darwin 22.5.0）** 移植到一台
-**Android 手机（realme 大师探索版 RMX3366，Snapdragon 870 / kona / SM8250-AC）** 上的
-完整工程记录：引导链、内核驱动、userland、系统镜像构建、纯 Windows 刷机工具，
-以及一路上每一个 bug 的根因、修法和踩过的坑。
+**realme GT 大师探索版（RMX3366，Snapdragon 870 / SM8250 / kona）** 的 HackiOS 移植工程记录：
+UFS 持久化（`/private/var` 落盘）、QCA6390 Wi-Fi、QCA6390 蓝牙、系统时间、常驻运行，以及 Adreno 650 GPU / Metal 的探索记录。
 
-- 设备：**realme 大师探索版 RMX3366**（不是 OnePlus 8；参照项目跑在 OnePlus 8 上，硬件地址需按 RMX3366 核对）
-- 平台：Qualcomm kona / SM8250-AC / Adreno 650 / UFS 3.1 / 90 Hz AMOLED
-- 目标系统：**iOS 16.5**（20F66 rootfs，Darwin 22.5.0）
-- 宿主：Linux（WSL2）编译 + **纯 Windows 刷机**（不需要 WSL 的 USB 转发）
-
-> 这个仓库 **不包含任何 Apple 二进制**。系统镜像需要你自己从合法来源获取 iOS 16.5
-> 的 rootfs 并用 `tools/` 里的脚本处理。仓库里只有我们写的代码、补丁、脚本和文档。
+> 本仓库只包含**自研脚本、文档、补丁流程、日志摘录与排障结论**，**不包含任何 Apple 专有系统镜像（IPSW / rootfs / dyld_shared_cache / kext）或高通私有固件（Modem / Wi-Fi / BT / ADSP）**。
+> 仅供个人学习与操作系统移植研究使用，严禁商用。
 
 ---
 
-## 目录
+## 1. 最终已验证状态（2026-12-30，真机确认）
 
-1. [现在能做什么（实测）](#现在能做什么实测)
-2. [现在不能做什么](#现在不能做什么)
-3. [它是怎么跑起来的](#它是怎么跑起来的)
-4. [快速开始：刷入体验版](#快速开始刷入体验版)
-5. [仓库结构](#仓库结构)
-6. [文档索引](#文档索引)
-7. [六条铁律（血泪教训，先读再看代码）](#六条铁律血泪教训先读再看代码)
-8. [性能现状](#性能现状)
-9. [法务与品牌声明](#法务与品牌声明)
-10. [致谢](#致谢)
+| 功能 | 状态 | 说明 |
+|---|---|---|
+| 启动到桌面、触控 | ✅ | 官方 `itn-exp` 内核对 S6SY792 的正确解析：16 位小端坐标、8640×19200、`ldoc11` 3008mV、`event[7]&0x3F` |
+| UFS `darwin` 分区持久化 `/private/var` | ✅ | `var_store` 双槽归档；恢复 6469 目录 / 2615 文件 / 180MB，继续写 generation 33；`ufs: 230 writes into darwin, 908369920 bytes, read back the same; 0 refused` |
+| Wi-Fi（QCA6390 over PCIe 0） | ✅ | `wifi: THE RADIO IS UP`，扫到 5 个 AP，可连网 |
+| 蓝牙（QCA6390） | ✅ | `bt: THE CONTROLLER IS UP (QCA6390 SoC 0x400a0200, patch 0xd2b)`，可打开、可搜设备 |
+| 系统时间 | ✅ | 0 条 `1970-01-01`，6147+ 条 `2026-12-30` |
+| 常驻运行 | ✅ | 无 `loader_return_after`；`syssleep=0` 防休眠挂死；`getvar:result` = `OKAYrunning` |
+| GPU / Metal 原生合成 | ❌ WIP | 当前 `gpu=1 gl=1` 走 Mesa freedreno 软件 GL；iOS 16.5 上做过 b1~b242 的 Metal 迭代实验（日志在 `docs/HISTORY.md` 与日志摘录中） |
+
+**最终 cmdline（单行，377B）**：
+```
+epoch=<当前unix秒> sb_delay=8 bootcpu=4 cpus=8 cs_enforcement_disable=1 board=instantnoodle
+board_gpu_zap=0x8e21a000 gpu=1 gl=1 adsp=1 adsp_mem=0x91b00000 sound=4
+buttons_volup_vin=1 buttons_voldown_pullup=1
+wifi=1 wifi_bdf_native=1 wifi_rails=smpa6:950,smpa4:1800,smpa5:1900,smpc8:1350
+bt=1 bt_ldo=ldoa16 bt_ldo_mv=3024
+ufs=2 ufs_write=1 var_store=1 var_save_every=25 syssleep=0
+```
 
 ---
 
-## 现在能做什么（实测）
+## 2. 设备与启动链事实
 
-> 详细证据、日期、验证方法见 [`docs/FEATURES.md`](docs/FEATURES.md)。
-> 每一条都是**在这台真机上跑通并被人眼确认过**的，不是"代码写了"。
+- MCU：SM8250（kona），Adreno 650（`board_gpu_zap=0x8e21a000`，**不是** 一加 8 的 `0x8681a000`，也不是 redwood 的 `0x8b71a000`）。
+- Wi-Fi/BT：QCA6390 over PCIe 0，与一加 8 同型号、`qcom,phy-sequence` 99 组逐字节一致；但本机 RPMh cmd_db **没有 `smpf2`**，正确供电轨为 `smpa6:950,smpa4:1800,smpa5:1900,smpc8:1350`。
+- 触控：Synaptics S6SY792，I2C `0x48`，坐标 16 位小端、满量程 8640×19200，`event[7] & 0x3F`。
+- 单槽 `boot` + `recovery`；loader 固定走 `recovery` 分区（`fastboot boot` 被 ABL 拦截）。
+- USB PID：`0xD00D` = ABL Fastboot（`getvar:product` → `OKAYkona`），`0x4EE0` = xnuloader。
+- carved GPT：`darwin` first LBA `25374720`、last `30617594`、`5242875` blocks、4KB block、APFS type GUID `ef57347c-0000-11aa-aa11-00306543ecac`、unique GUID `fd6854ad-24aa-4fc3-94fe-290116858d68`；写保护起点 `BLOCK_WRITE_FIRST = 2042368`；`var_store` 双槽位于 `darwin` 内 `2097152..3145727`。
+- cmdline 上限：`BOOT_LINE_LENGTH = 608`，loader 前缀约 50B，payload cmdline 宜 ≤480 字符。
 
-| # | 功能 | 状态 | 一句话说明 |
-|---|------|------|-----------|
-| 1 | 引导到 iOS 桌面 | ✅ | 从 ABL fastboot 进 loader，约 60–120 s 到 SpringBoard |
-| 2 | 触摸 | ✅ | S6SY792 真机协议，多点可用 |
-| 3 | 显示 / 90 Hz | ✅ | AMOLED 点亮、90 Hz 刷新、`ca_fps=90` |
-| 4 | 中文界面 | ✅ | 补回所有 `zh_CN/zh_HK/zh_TW.lproj` + 完整 PingFang（36 字面） |
-| 5 | UFS 存储 | ✅ | 系统卷从 USB 收进内存后按 APFS 挂载，UFS 读路径可用 |
-| 6 | Wi-Fi | ✅ | 原生 BDF + 电源轨修正，能开能连 |
-| 7 | 蓝牙 | ✅ | 与 Wi-Fi、基带**三方共存**且不发热（共享轨必须一起给电） |
-| 8 | 声音 | ✅ | ADSP + 扬声器功放（TFA9874 / AW882xx 路径） |
-| 9 | 物理按键 | ✅ | 音量上/下、电源（由 loader 代读，内核不碰 PMIC） |
-| 10 | 手电筒 | ✅ | `torch=3` |
-| 11 | 基带：**数据上网** | ✅ | 换卡实测可上网（`cell=1` + `cell_dcm=1` + 打包固件） |
-| 12 | 基带：**语音通话** | ✅ | 换卡实测可通话 |
-| 13 | 安装第三方 App | ✅ | 自研 `hkinstall`：拉 ustar → 注册 LaunchServices → 桌面出图标、可启动 |
-| 14 | 内核日志通道 | ✅ | `oem log` 一次取回完整环形缓冲（USB 端点问题见文档） |
-| 15 | 纯 Windows 刷机 | ✅ | `fb_libusb.py`：libusb 直连，绕过 `fastboot.exe`，26 MB/s |
+---
 
-## 现在不能做什么
+## 3. 关键突破与根因链
 
-| 功能 | 状态 | 卡在哪 |
-|------|------|--------|
-| 相机 | ❌ | 驱动只有 POCO X5 Pro / OnePlus 8 两套，RMX3366 的 4 颗 sensor（IMX766/IMX615/IMX481/OV02B）需要现写；`camsensor.py` 解析真我 V2 sensormodule 还没适配完 |
-| App Store / 正常装 ipa | ❌ | 没有 `installd` 签名链；自研安装链路可用，但不走 Apple 的安装/校验/沙盒流程 |
-| 睡眠 / 唤醒 | ⚠️ | 无完整 PM 实现；**长时间放着请保持屏幕常亮**，锁屏后不保证能唤醒 |
-| 断电保留数据 | ❌ | 系统卷和 `/private/var` 都在内存（`hk_data=2`）：重启后 WiFi 密码、装的 App 全丢 |
-| 免电脑开机 | ❌ | 现在每次都要从 fastboot 由 PC 灌 2.7 GB 镜像进内存；`darwin_file` 永久刷入在评估中（见 ROADMAP） |
-| 12 GB 内存 | ❌ | loader 只交 6 GB；8 GB 试过失败（页表 + 物理不连续），12 GB 需多 bank 支持 |
-| 短信 / VoLTE | ⚠️ | 数据+通话已验证；SMS 双向、VoLTE（CallKit 路径）未实测 |
-| GPU 加速合成 | ❌ | Adreno 650 的 zap 认证已过、3D core 接受命令，但缺 47 处 `umi_a650` 驱动移植；桌面合成目前走**软件 GL** |
-| 触觉反馈（震动） | ⚠️ | `haptic=` 参数被 608 字节 cmdline 上限挤掉，马达驱动本身可用 |
+### 3.1 UFS 持久化：`ufs=2` + UEFI `UFSDxe` 邮箱（不要用内核原生 doorbell）
 
-## 它是怎么跑起来的
+- **正确架构**：`ufs=2 ufs_native=0`，loader CPU0 通过 UEFI `UFSDxe` 的 `BlockIo->ReadBlocks/WriteBlocks` 服务内核邮箱请求。内核原生 UFS doorbell（`UTRLDBR=1`）在 kona 上会导致硬件级整机复位。
+- **注入**：内层 DXE FV 本来有 `PartitionDxe`/`DiskIoDxe`/`SmemDxe`，只缺 `UFSDxe`。注入 alioth `UFSDxe`（FFS GUID `0D35CD8E-97EA-4F9A-96AF-0F0D89F76567`），DEPEX 改 `PUSH gSMEM; END` = `02D0C7E5F439D2CB47AACD7F66EF76323808`。**保持外层 `XNUP`/`loader.efi` 与官方逐字节一致**，只改内层 LZMA FV。
+- **v6 踩坑**：`0x9d34` 的 SCSI Test Unit Ready 对 Device W-LUN `0xD0` 必失败（Sense `70 00 02 40 ... 04 02`，NOT READY / INITIALIZING COMMAND REQUIRED）；RPMB `0xC4` 同样。
+- **v7/v8 踩坑**：`tbnz w20,#7` 让所有 W-LUN 跳过 TUR，连带跳过 `0xa928`（写 `bNumberLU`）与 `0xa328`（写 LUN 位图），导致 LUN 循环次数 0、`no partition information`。
+- **v15 正解**：**恢复 `0x8f28` 原始 `cmp w20, #0xd0; b.eq #0x8f40`**，让只对 `0xd0` 调用的 `0x9e70(ctx,1)` 正常执行——它构造 **START STOP UNIT（CDB `0x1B`，byte4 `0x10` = Power Condition Active）**，把 UFS 逻辑单元从 NOT READY 激活到 Active；仅 NOP 掉 `0x8e28`/`0x8e84` 之后 13 个 `cbnz w0, #0x8ef4` 失败跳转（`0x8f3c`~`0x9008`），使必然失败的 TUR 不中断上电。随后读出 `"EFI PART"`、PartitionInfo 句柄 82 个、BlockIo 句柄 88 个。
+- **插桩经验**：诊断代码放 UFSDxe `.diag` PE 节或 `.text/.data` 尾部零填充区，运行时 `ImageBase + RVA` 间接跳转；AArch64 AAPCS `x0`–`x18` caller-saved，跨 UEFI 调用变量必须放 `x19`–`x28`/栈。v12 因 `x13` 被踩报 `Synchronous Exception at 0x99DE5B40`；v13 因 Python 切片 `c1[:-4]` 误删 `sub x20,x20,x12` 报 `ELR=FAR=0xA9F8`。**禁止用列表切片删代码行，必须显式重写并回读断言。**
 
-```
-┌──────────────────────────────────────────────────────────────────┐
-│ 手机硬件：kona / SM8250-AC / UFS / 90Hz AMOLED / Adreno 650       │
-└──────────────────────────────────────────────────────────────────┘
-        ▲ 最后一步：跳进内核
-┌──────────────────────────────────────────────────────────────────┐
-│ XNU 8796.121.2（iOS 16.5 内核）                                   │
-│   我们自己写的 bsd/dev/* 驱动：hk_wifi / hk_bt / hk_adsp / ...     │
-│   + loader 交过来的 boot_args（含 device tree）                    │
-└──────────────────────────────────────────────────────────────────┘
-        ▲ payload = kernel + ramdisk + cmdline（44 MB，从 USB 传）
-┌──────────────────────────────────────────────────────────────────┐
-│ xnuloader：一个 UEFI 应用（1.8 MB，arm64）                         │
-│   自己实现 fastboot 协议、UFS 块设备、显示初始化、PSCI 启核         │
-│   「oem ramdisk」→ 把 2.7 GB 系统卷收进内存                        │
-│   「oem run」   → 起内核                                           │
-└──────────────────────────────────────────────────────────────────┘
-        ▲ boot（ABL 的 fastboot）
-┌──────────────────────────────────────────────────────────────────┐
-│ Android 的 ABL / bootloader（原厂不动）                            │
-└──────────────────────────────────────────────────────────────────┘
-```
+### 3.2 `var_store` sysctl 拼写 bug
 
-三个关键点，理解它们才能理解为什么这么多坑：
+官方预编译 ramdisk `/bin/var_store` 写的是 `kern.hakios.var_save` / `kern.hakios.var_busy`（少 `c`），内核节点是 `kern.hackios.*` → `ENOENT`。用源码 `var_store.c` 交叉编译替换 `/bin/var_store` 后打通。官方 `init` 只支持 `var_store` 归档模式，不含 `var_data=hfs` 分支。
 
-1. **系统卷在内存里**。2.7 GB 的 APFS 镜像每次开机由 USB 灌进 RAM，再挂成根文件系统。
-   所以「刷机」其实不是写 flash，而是往内存装系统；断电即失。
-2. **loader 和内核是同一个 exception level 的两个阶段**，共享 UEFI 的运行时服务、
-   共享一块 `block_shared` 邮箱，也共享 Qualcomm 的 PMIC/SPMI 仲裁器——
-   内核一旦去碰 PMIC，loader 的 USB 就死（复现 5 次）。所以按键、块设备都由 loader 代读。
-3. **ABL 每次冷启动只接受一次 `boot`**。内核跑完（或挂掉）回来后要在同一会话里再 `oem run`，
-   会撞上 Qualcomm PSCI 的 `CPU_ON` 返回 `-4`——必须 `reboot bootloader` 重新来一遍。
+### 3.3 Wi-Fi 与持久化完全不冲突
 
-## 快速开始：刷入体验版
+- `board=instantnoodle` 默认 `wifi` 相关的共享供电轨按一加 8 写成 `smpa6/smpf2/smpa5/smpc8`，但本机 cmd_db 无 `smpf2` → `wifi: normal startup ended (5)`（EIO）→ `UNCLEAN PCIe DMA OWNERSHIP`。
+- 正确轨：`wifi_rails=smpa6:950,smpa4:1800,smpa5:1900,smpc8:1350`。
+- `UNCLEAN PCIe DMA OWNERSHIP; loader return halted, cold recovery required` 是 `hk_wifi.c` 的 `pci_diag_halt()`：**运行异常结束**（供电轨失败 / PCIe 初始化中途 `oem stop` / panic）时故意不交还 loader 的保护动作，不是 Wi-Fi 与 UFS 持久化的冲突。正常起量 + 自然结束时 Wi-Fi 干净下电、loader 正常返回、`var_store` 正常最终保存。
+- **铁律**：带 `wifi=1` 时绝不在 PCIe 初始化中途 `oem stop`；QCA6390 Wi-Fi/BT 共享 `wifi_rails`，即使 `wifi=0` 也不能删该参数，否则蓝牙上电失败发热卡死。
+- `fw/mac`：本地管理单播 `02:07:cf:0a:7f:4c`（非出厂 MAC）。
 
-前提：一台手机（RMX3366，bootloader 已解锁）、一根数据线、一台 Windows。
+### 3.4 蓝牙
 
-### 方式 A：下 Release，双击就刷（推荐）
+`bt=1 bt_ldo=ldoa16 bt_ldo_mv=3024`，ramdisk `fw/` 需带 `htbtfw20.tlv`、`htnv20.bin`（以及 Wi-Fi 的 `amss.bin`、`m3.bin`、`12wlan.b0c`、`qca6390-bdwlan.elf`）。
 
-1. 到 [Releases](../../releases) 下载这 4 个文件到同一个文件夹：
+### 3.5 时间（1970-01-01）
 
-   | 文件 | 大小 | 是什么 |
-   |---|---|---|
-   | `ios-on-rmx3366-exp-v1.zip` | 34.5 MB | 脚本 + 内置 Python + pyusb + libusb + payload + loader |
-   | `system.apfs.001` | 1900 MB | 系统镜像前半 |
-   | `system.apfs.002` | 708 MB | 系统镜像后半 |
-   | `SHA256SUMS.txt` | 1 KB | 三个文件的 sha256 |
+- 内核**无 RTC 驱动**（`GenericARMPE.cpp:findBootEpoch()`）：时间只来自 cmdline `epoch=` 或 `/chosen:boot-epoch`。
+- 反汇编 `loader_logfix.efi`：`firmware_epoch()` 只读 UEFI `GetTime()`，本机 UEFI 无日期时钟 → `boot-epoch` 恒不写（`0xa1004db4 cbz x8` 跳过）。新版 upstream loader 才带 PMIC RTC + `HKCLOCK1` 偏移兜底与 `oem settime`。
+- `var_store` 只归档 `/private/var` 文件，不含时钟偏移块。
+- 修法：每次刷入用主机当前 `int(time.time())` 动态注入 `epoch=`（`scripts/inject_epoch.py`）。
 
-2. 解压 zip → 得到一个 `ios-on-rmx3366-exp-v1` 文件夹
-3. 把 `system.apfs.001` / `system.apfs.002` **移动进这个文件夹**（和 `刷机-体验版.bat` 同级）
-4. 手机关机 → 按住 **音量下 + 电源** 直到出现 `fastboot` 画面
-5. 双击 **`刷机-体验版.bat`**（UAC 选「是」），等约 2–4 分钟看到 `FLASH DONE`
-6. 手机 1–2 分钟后进入 iOS 桌面
+### 3.6 黑屏 / 转圈 / 按钮无反应
 
-> **为什么镜像有两个文件？** GitHub 单个 release 资产上限 2 GiB，系统镜像是 2.55 GiB。
-> **不用合并**：`fb_libusb.py` 直接跨 `.001`/`.002` 流式读取，既不多占 2.7 GB 磁盘，
-> 也不会产生第二份副本。真想合并也行：`copy /b system.apfs.001+system.apfs.002 system.apfs`，
-> 脚本两种布局都认。
+| 现象 | 根因 | 修法 |
+|---|---|---|
+| 黑屏转圈菊花 | 测试参数 `loader_return_after=120` 到期，内核已交还 loader，屏幕停在最后一帧（BUGS.md B3） | 正式 payload 删掉 `loader_return_after` |
+| 开机约 25 秒后黑屏、按键无反应，`getvar:result` = `OKAYhung`，日志 `THE KERNEL HUNG on core 400: no sign of life for 50 seconds` | `board=instantnoodle` 默认允许系统休眠，空闲约 25s 进入睡眠路径挂死，10s 心跳停跳，loader watchdog 50s 后收回内核（带 `loader_return_after` 的测试因 `mdp_shots` 默认 2000ms 刷屏没触发休眠） | **必须 `syssleep=0`**（upstream Daily 配置同样如此） |
 
-### 方式 B：自己构建镜像
+---
 
-见 [`docs/BUILD.md`](docs/BUILD.md)：从 `mksys-cn.sh` 生成 apfs，到 `itn-cn4.bin` 打 cmdline。
+## 4. 构建 / 复现步骤（概要）
 
-### 两种方式都一样的两件事
+### 4.1 所需私有文件（本仓库不提供）
 
-脚本会自己检查：内置 Python、pyusb、libusb DLL、三个镜像是否齐全（**含分片总字节数**，
-下载不全直接停，不给手机发任何东西）。
+- 官方 iOS 16.5 IPSW 与 `itn-exp.bin` 内核/ramdisk 包（用于取 kernel、ramdisk 树与 `var_store`）
+- 手机 `/vendor/firmware_mnt/image` 的 QCA6390 固件：`amss.bin`、`m3.bin`、`12wlan.b0c`、`qca6390-bdwlan.elf`、`htbtfw20.tlv`、`htnv20.bin`
+- 系统卷 `system.apfs.001/.002`
+- WSL Ubuntu 与 `xnu-clang` 工具链（`/root/work/instantnoodle-xnu/xnu-deps/host/bin/xnu-clang`）
 
-**USB 驱动只做提示**：如果 Windows 看得到手机但 libusb 打不开，
-脚本会问你要不要试装 WinUSB —— **直接按回车就跳过，继续往下走**。
+### 4.2 重建 `var_store` ramdisk（WSL）
 
-体验版内容：
+```bash
+# 1) 编译修复拼写的 var_store
+XC=/root/work/instantnoodle-xnu/xnu-deps/host/bin/xnu-clang
+CC="$XC -arch arm64 -Os -static -nostdlib -ffreestanding -fno-stack-protector -fno-builtin"
+$CC -I"$U/libmini" -Wl,-e,_start -Wl,-pagezero_size,0x100000000 -o var_store \
+    "$U/src/var_store.c" mini.o start.o
 
-- 中文界面（完整 PingFang 36 字面、全部 zh 本地化）
-- **没有任何定时器**：不会「到点自己黑屏停住」
-- **没有屏幕日志**（去掉了 `-v`，内核不再把文本控制台画到屏幕上）
-- 开机后不联网、不装演示 App
-
-发布说明见 [`docs/RELEASE_NOTES.md`](docs/RELEASE_NOTES.md)，
-细节见 [`packaging/experience-build/使用说明.txt`](packaging/experience-build/使用说明.txt)。
-
-## 仓库结构
-
-```
-ios-on-rmx3366/
-├── README.md                     本文
-├── docs/
-│   ├── FEATURES.md               功能矩阵（每条都带证据与日期）
-│   ├── BUGS.md                   每一个 bug：现象 → 根因 → 修法 → 坑（约 40 条）
-│   ├── HANDOVER.md               接手文档：环境、路径、流程、优先级、铁律
-│   ├── BUILD.md                  构建链：内核 / userland / 系统卷 / ramdisk / payload / loader
-│   ├── FLASH.md                  刷机链路与 USB 层的全部坑
-│   ├── DEVICE.md                 硬件常量：地址、GPIO、电源轨、传感器、设备树差异
-│   ├── ROADMAP.md                没做完的、试过什么、进度如何
-│   ├── RELEASE_NOTES.md          体验版 release 说明（用户下载时看到的那份）
-│   ├── HISTORY.md                按时间顺序的完整工作记录（78 节，最长的一份）
-│   └── CREDITS.md                上游项目与许可
-├── tools/
-│   ├── fb_libusb.py              纯 Windows 的 libusb fastboot 客户端（核心工具）
-│   ├── make_release.py           打 release 包：zip + 分片 + SHA256SUMS
-│   ├── publish_release.py        建仓 / 建 release / 上传资产（GitHub API，纯 stdlib）
-│   ├── make_payload.py           kernel + ramdisk + cmdline → XNUP payload
-│   ├── dump_payload.py           查看 payload 的条目与 cmdline
-│   ├── bootargs_edit.py          cmdline 里按字节替换参数
-│   ├── bootargs_drop.py          删掉一条 cmdline 参数（整条，不留空壳）
-│   ├── bootargs_bootcpu.py       改 bootcpu（绕过 PSCI -4 的应急手段）
-│   ├── hkpack.py                 .app/.ipa → hkinstall 能吃的 ustar
-│   ├── hkserve.py                PC 侧 HTTP 供包（纯 stdlib）
-│   ├── write_rcjobs.py           生成 ramdisk 的 /redwood/etc/rc.jobs
-│   ├── extract_ramdisk.py        从 payload 里取出 ramdisk
-│   ├── build-system-cn.sh        系统卷构建（从 userland/build.sh 抽出的系统镜像段）
-│   ├── loader/
-│   │   ├── hkadd_app.sh          换一个 App → 重打 ramdisk + payload（不动 2.7 GB 系统卷）
-│   │   ├── patch_loader_gpt_fallback.py  给 loader 加"自己解析 GPT"的兜底
-│   │   ├── patch_cell_firmware_from_md0.py  把 modem/efs 固件打包到系统卷尾部
-│   │   └── replace_loader_in_bootimg.py     （失败的方向，留作反面教材）
-│   └── app/                      测试 App 的源码（hktest）
-└── packaging/
-    └── experience-build/         体验版一键刷机包（脚本部分；镜像需自行生成）
+# 2) 解包原 payload_rd.img 到 /root/work/rd_extract，替换 /bin/var_store 与新增 /fw/mac
+#    3) 重建 APFS ramdisk
+cd tools/apfs && python3 mkapfs.py -z --plain fw -o rd_fixed.apfs hackios=/root/work/rd_extract
 ```
 
-## 文档索引
+### 4.3 派生 payload（XNUP 容器，magic `0x50554E58`）
 
-| 你想知道 | 去哪看 |
-|---------|--------|
-| 每个功能到底能不能用、怎么验证的 | [`docs/FEATURES.md`](docs/FEATURES.md) |
-| 某个 bug 为什么发生、怎么修的 | [`docs/BUGS.md`](docs/BUGS.md) |
-| 我要接着做，从哪开始 | [`docs/HANDOVER.md`](docs/HANDOVER.md) |
-| 怎么从零编译出这套东西 | [`docs/BUILD.md`](docs/BUILD.md) |
-| 刷机为什么老失败 / USB 为什么卡死 | [`docs/FLASH.md`](docs/FLASH.md) |
-| 某个地址/GPIO/电源轨是多少 | [`docs/DEVICE.md`](docs/DEVICE.md) |
-| 我要下一个能刷的傻瓜包 | [Releases](../../releases) + [`docs/RELEASE_NOTES.md`](docs/RELEASE_NOTES.md) |
-| 还剩什么没做、试过哪些死路 | [`docs/ROADMAP.md`](docs/ROADMAP.md) |
-| 完整的踩坑流水账（78 节） | [`docs/HISTORY.md`](docs/HISTORY.md) |
+条目固定 `kernel` / `ramdisk` / `cmdline`，`16B 名 + <len,res> + 数据 + 16 字节对齐`：
 
-## 六条铁律（血泪教训，先读再看代码）
+1. `scripts/mk_wifi_persist_payload.py`：官方内核 + `rd_wifi.apfs` + Wi-Fi 参数
+2. `scripts/mk_wifi_bt_payload.py`：加 `bt=1 bt_ldo=ldoa16 bt_ldo_mv=3024`
+3. `scripts/mk_final_payload.py`：删 `loader_return_after`
+4. `scripts/mk_syssleep_fix.py`：追加 `syssleep=0`
+5. `scripts/inject_epoch.py`：刷入前动态加 `epoch=<当前秒>`
 
-1. **内核永远不要碰 PMIC / SPMI 仲裁器。** 内核和 loader 是同一个 EE（设备树 `qcom,ee=<0>`），
-   抢仲裁器会把 loader 的 USB 弄死——读也不行。按键必须由 loader 代读再通过共享内存交给内核。
-   复现 5 次，每次都要断电重来。
-2. **Wi-Fi 开着的时候绝不 `oem stop`。** PCIe DMA 归属不明时会走 `pci_diag_halt()`：
-   内核故意不返回 loader（避免把网卡还在 DMA 写的内存交出去），整机停住，只能断电。
-3. **一个 loader 会话只能 `oem run` 一次。** 内核返回后核 4 仍是「开」的，
-   Qualcomm PSCI 对第二次 `CPU_ON` 回 `-4 INVALID_PARAMETERS`。要再跑：`reboot bootloader` 重来。
-   应急手段是 `bootcpu=0`（走 loader 本地跳转、不调 PSCI，代价是慢约 2.5 倍）。
-4. **`fastboot boot` 只能送 1.8 MB 的 loader-only 镜像**；44 MB 的 payload 必须用
-   `oem ramdisk` + `download` 单独送。把内核塞进 boot 镜像里 = 起不来。
-5. **cmdline 上限是 608 字节**（内核 `boot_args.CommandLine` 决定，loader 也一样）。
-   loader 自己先占 18 字节（`debug=0x8 rd=md0 `），所以 payload 只有 **589 字节**。
-   超了会被**静默从尾部截断**，而且会从**参数名中间**切开——曾经把
-   `modem_efs=1 modem_service=1 modem_secs=120` 整个切掉而没人发现。
-6. **不要在同一个 loader 会话里读 `oem log` 之后继续刷机。** 主机半途放弃的传输会留在
-   dwc3 里，后续回复逐条错位，最终全部超时；拔插也救不回来，只能重启。
-   （已在客户端修掉：`read_stream()` 强制读完整帧。）
+### 4.4 一键刷入（Windows）
 
-## 性能现状
+```bash
+python scripts/persistent_ios.py
+```
 
-- 桌面合成走 **软件 GL（hk-gl）**：Adreno 650 的 GPU 驱动只到「3D core 接受命令」，
-  没有真正的合成路径，所以帧率受 CPU 限制，实测十几帧级（动画不流畅，静态界面可用）。
-- App 启动 2–3 秒（iOS 16.5 原生 App，从 SpringBoard 点图标起算）。
-- 内存只有 6 GB 交给内核（真机 12 GB，物理 3 段不连续，见 ROADMAP）。
-- 首次启动偏慢：2.7 GB 系统卷要经 USB 进内存，之后从 RAM 读。
+流程：刷新 epoch → `0xD00D` 时用 `scripts/flash_recovery_usb.py`（pyusb 64KiB 分块，绕开 Windows `fastboot.exe` 121 超时卡端点）刷 `loader-ufs15.img` 到 `recovery` → `reboot-recovery` → 等 `0x4EE0` → `oem ramdisk` → 下载 2.7GB `system.apfs` + payload → `oem run` → 抓实时日志。
+**注意**：`loader-ufs15.img` 本身不随仓库分发（二进制注入产物），可用 `scripts/build_v15.py` + `scripts/verify_v15.py` 复盘构建。
 
-## 法务与品牌声明
+---
 
-- 本仓库 **不含** Apple 的任何二进制（不含 iOS 系统镜像、固件、私有框架）。
-  所有 Apple 组件需使用者依法自行获取；仓库只提供构建/打包/刷机脚本与文档。
-- 本项目与 Apple、OPPO/realme、Qualcomm 均无关系，未获其授权或背书。
-- 仅供个人研究、学习与教学。刷机有变砖风险，刷之前请确认自己的机器已经解锁
-  bootloader 且能接受"这台机器暂时不能当主力机"。
-- 代码许可：见 [`LICENSE`](LICENSE)（MIT，仅覆盖本仓库自有的脚本与文档）。
-  内核补丁的上游归属见 [`docs/CREDITS.md`](docs/CREDITS.md)。
+## 5. 脚本索引（`scripts/`，500 个文件）
 
-## 致谢
+| 类别 | 关键脚本 |
+|---|---|
+| 一键/通信 | `persistent_ios.py`、`inject_epoch.py`、`flash_recovery_usb.py`、`fb_libusb.py`、`send_cmd_once.py`、`collect_wifi_run_log.py` |
+| loader/UFSDxe | `build_v9_clean.py` ~ `build_v15.py`、`verify_v15.py`、`test_ufsv15_live.py`、`dis_ufs.py`、`check_loader_parts.py` |
+| payload/ramdisk | `mk_wifi_persist_payload.py`、`mk_wifi_bt_payload.py`、`mk_final_payload.py`、`mk_syssleep_fix.py`、`build_fixed_varstore.sh`、`build_wifi_ramdisk.sh`、`verify_wifi_ramdisk.py`、`verify_wifi_payload.py` |
+| 触控 | `fix_touch16_and_build.sh`、`apply_touch_and_build.sh`、`check_touch_coord.sh` |
+| 诊断 | `check_epoch_ref.py`、`run_vs2.py`、`handoff_inventory.py`、大量反汇编/符号辅助脚本 |
+| GPU/Metal（iOS 16.5 实验） | `metal_ios.py`、`mk_metal_payload.py`、`wsl_build_hkmetal.sh`、`wsl_build_system_metal.sh` 等 |
 
-- **[Evsio0n/instantnoodle-xnu](https://github.com/Evsio0n/instantnoodle-xnu)** —— 同源参照项目，
-  跑在 OnePlus 8（也是 kona/SM8250）。本项目的**每一个子系统**都是先读它的实现再移植：
-  `AGENTS.md` → `docs/subsystems/<子系统>.md` → `xnu/files/bsd/dev/hk_*.c`。
-  没有它，这个移植不可能走这么远。
-- **hackios / iphont-xnu-userland** 系（`haxi0`、`oosexgang` 等）—— XNU 跑在 Android 上的
-  原始 userland 与 APFS 工具。
-- Qualcomm UEFI（`Mu-Silicium` / `edk2` 的 kona 平台移植）—— loader 作为 UEFI 应用的运行环境。
-- 以及无数在 XNU 源码里留下注释的人：那些 `/* why */` 是这次移植里最值钱的东西。
+## 6. 日志证据（`logs/`）
+
+- `epoch_ok_live_excerpt.txt`：时间修复（`2026-12-30 13:2x`，无 1970）+ Wi-Fi/BT/var_store 同时正常
+- `syssleep0_check.txt`：`syssleep=0` 后心跳跨过 25s 休眠窗口与 50s watchdog
+- `wifi_persist_b2_live_excerpt.txt` / `wifi_persist_bt1_live_excerpt.txt`：Wi-Fi、蓝牙、持久化并存
+- `vs3_b1_live_excerpt.txt`：UFS 持久化双轮（`var_store` 槽位与 generation、`0 refused`）
+- `hung_diag_log.txt`：黑屏根因（`THE KERNEL HUNG ... no sign of life for 50 seconds`）
+
+完整原始日志因体积（单文件 1.3MB × 数百个）未全部提交，关键逐字结论已整理进 `docs/HISTORY.md`（275KB）与 `docs/RMX3366_HackiOS_交接文档.md`。
+
+## 7. 踩坑速查表
+
+| 现象 | 真因 | 正确做法 |
+|---|---|---|
+| 后续 fastboot 命令超时 | `read_stream()` 漏读 upload 末尾 `OKAY` | 补 `tail = self._read_reply()` |
+| `flash recovery` 121 超时后失联 | ABL 卡半截 `download:`，主机侧清不掉 | pyusb 分块刷；已卡死长按电源强制关机重进 Fastboot |
+| `no partition information` | 跳过 TUR 连带跳过 `0xa928`/`0xa328` | 不跳 `0x8f28`，只 NOP 失败分支 |
+| `ufs_error_log: 28b` / NOT READY 04/02 | W-LUN TUR 失败；且 `0x9e70` 上电被一起跳过 | 保留 `0x9e70` START STOP UNIT Active |
+| `Synchronous Exception 0x99DE5B40` | `x13` caller-saved 被 `ConnectController` 踩 | x19–x28/栈 + 静态活性检查 |
+| `ELR=FAR=0xA9F8` | 切片误删 `sub x20,x20,x12` | 显式重写代码洞 |
+| `var_store: ... No such file or directory` | `/bin/var_store` 拼错 `kern.hakios.*` | 重编 `var_store.c` 替换 |
+| 触控失效/坐标乱跳 | 自编译内核缺 S6SY792 16 位小端补丁 | 用官方内核 |
+| Wi-Fi `normal startup ended (5)` + `no fw/mac` | 缺 `wifi_rails` + `fw/mac` | 补四轨与本地管理 MAC |
+| `UNCLEAN PCIe DMA OWNERSHIP` | 异常结束保护停机 | 带 Wi-Fi 不中途 `oem stop`，自然结束 |
+| 蓝牙发热卡死 | 删了共享 `wifi_rails` | 保留 `wifi_rails` + `bt_ldo=ldoa16` |
+| 转圈菊花 | `loader_return_after` 到期 | 正式版删掉 |
+| 25s 后黑屏、按键无反应、`OKAYhung` | 系统休眠挂死，watchdog 收回内核 | `syssleep=0` |
+| 每次开机 1970 | 无 RTC 驱动 + UEFI 无日期时钟 + 删了 `epoch=` | 每次动态注入 `epoch=` |
+
+## 8. 致谢与参考
+
+- 上游 HackiOS 项目与 `work/upstream/`（未随仓库分发）中的设计文档、`storage.md`、`wifi.md`、`gpu.md`、`power.md` 等
+- 参考项目 [`lxsc-zk/cmi-ios27`](https://github.com/lxsc-zk/cmi-ios27)（小米 10 Pro 的 iOS 27.3 移植，仅链接不复制）
+- 历史项目文档见 `docs/HISTORY.md`
+
+## 9. 许可
+
+本仓库自研脚本与文档采用 MIT License（见 `LICENSE`）；Apple、Qualcomm、OnePlus、realme 等各自知识产权归其所有者。

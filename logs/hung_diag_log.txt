@@ -1,0 +1,28 @@
+log: 24576 bytes written to logdump (0), read back the same (0)
+log: 24576 bytes written to logdump (0), read back the same (0)
+2 s: the kernel has logged 48848 bytes, heartbeat 1; the last of it:
+log: 24576 bytes written to logdump (0), read back the same (0)
+4 s: the kernel has logged 49716 bytes, heartbeat 1; the last of it:
+log: 24576 bytes written to logdump (0), read back the same (0)
+6 s: the kernel has logged 50819 bytes, heartbeat 1; the last of it:
+log: 24576 bytes written to logdump (0), read back the same (0)
+8 s: the kernel has logged 171984 bytes, heartbeat 1; the last of it:
+log: 24576 bytes written to logdump (0), read back the same (0)
+10 s: the kernel has logged 249512 bytes, heartbeat 1; the last of it:
+log: 28672 bytes written to logdump (0), read back the same (0)
+12 s: the kernel has logged 579259 bytes, heartbeat 2; the last of it:
+log: 28672 bytes written to logdump (0), read back the same (0)
+14 s: the kernel has logged 669948 bytes, heartbeat 2; the last of it:
+log: 28672 bytes written to logdump (0), read back the same (0)
+16 s: the kernel has logged 708204 bytes, heartbeat 2; the last of it:
+log: 28672 bytes written to logdump (0), read back the same (0)
+18 s: the kernel has logged 724521 bytes, heartbeat 2; the last of it:
+log: 28672 bytes written to logdump (0), read back the same (0)
+20 s: the kernel has logged 797216 bytes, heartbeat 2; the last of it:
+log: 28672 bytes written to logdump (0), read back the same (0)
+22 s: the kernel has logged 885860 bytes, heartbeat 3; the last of it:
+log: 28672 bytes written to logdump (0), read back the same (0)
+24 s: the kernel has logged 903531 bytes, heartbeat 3; the last of it:
+log: 28672 bytes written to logdump (0), read back the same (0)
+THE KERNEL HUNG on core 400: no sign of life for 50 seconds; its log follows
+log: 1339392 bytes written to logdump (0), read back the same (0)

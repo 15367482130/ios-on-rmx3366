@@ -1,0 +1,6 @@
+#!/bin/bash
+sed -n '285,320p' /root/work/instantnoodle-xnu/xnu-src/xnu-8796.121.2/iokit/Kernel/GenericARMPE.cpp
+echo .....
+sed -n '360,385p' /root/work/instantnoodle-xnu/xnu-src/xnu-8796.121.2/iokit/Kernel/GenericARMPE.cpp
+echo .....
+grep -n 'ustacks' /root/work/instantnoodle-xnu/xnu-src/xnu-8796.121.2/iokit/Kernel/GenericARMPE.cpp | head

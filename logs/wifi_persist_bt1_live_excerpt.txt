@@ -1,0 +1,58 @@
+bt: htbtfw20.tlv: 205836 bytes in 848 segments, taken
+bt: NVM tag 17 (HCI transport) was 15 11 22: in-band sleep on, 3 Mbaud
+bt: NVM tag 27 (sleep) was 01: deep sleep on
+bt: htnv20.bin: 5815 bytes in 24 segments, taken
+wifi: the radio (QCA6390, PCIe) is being brought up beside the system's start (wifi=1)
+var_store: slot 1: generation 16 of 1798606125 seconds, 15427 entries, 171641608 bytes
+bt: the chip's Bluetooth half is on (SW_CTRL 1)
+bt: UART: FIFO 16/32 words, sampling x16, 115200 baud
+bt: the chip: product 0x10, SoC 0x400a0200, ROM 0x200, patch 0xd2b (at 115200 baud)
+wifi: the radio's PCIe link is up, 146 ms in; now the driver
+wifi: wifi_irq: THE RADIO'S SMMU CONTEXT GETS AN ENTRY for the GIC's register that raises an interrupt (0x17a10040), as a device's page
+wifi: wifi_irq: the radio raises its interrupt vector v by writing 800 + v at 0xa4000040
+bt: at 3000000 baud; the chip's files are htbtfw20.tlv and htnv20.bin
+bt: htbtfw20.tlv: patch of 205764 bytes, version 0x4509, ROM build 0x200, segments acknowledged: the last
+bt: htbtfw20.tlv: 205836 bytes in 848 segments, taken
+bt: NVM tag 17 (HCI transport) was 15 11 22: in-band sleep on, 3 Mbaud
+bt: NVM tag 27 (sleep) was 01: deep sleep on
+bt: htnv20.bin: 5815 bytes in 24 segments, taken
+bt: the chip's address: ..:00:02, the one asked for
+bt: THE CONTROLLER IS UP (QCA6390 SoC 0x400a0200, patch 0xd2b) and iOS's
+wifi: THE RADIO IS UP, 2.0 s after the kernel began on it
+wifi: no network to join was given (fw-wifi/network, see the README): the radio waits to be asked
+var_store: 6372 directories, 2476 files (169141477 bytes), 6 links back in /private/var
+var_store: watching: the volume is saved when the run ends, and in between
+net_test: wifi: en0 is there after 0.0 s
+1970-01-01 08:17:02.390734+0800 bluetoothd[20:264] [Server.Core] marconi-bt: Unable to match bluetooth service in device tree.
+marconi-bt: Unable to match bluetooth service in device tree.
+1970-01-01 08:17:02.390846+0800 bluetoothd[20:264] [Server.Core] marconi-bt: Not a valid MAC address (all 00s).
+marconi-bt: Not a valid MAC address (all 00s).
+1970-01-01 08:17:02.685639+0800 bluetoothd[20:264] [Server.Security] _BTKCGetDataCopy returned -25300
+1970-01-01 08:17:02.693063+0800 bluetoothd[20:264] [Server.Security] _BTKCGetDataCopy returned -25300
+1970-01-01 08:17:02.751667+0800 bluetoothd[20:264] [Server.Security] _BTKCGetDataCopy returned -25300
+1970-01-01 08:17:02.817514+0800 bluetoothd[20:264] [Server.Security] _BTKCGetDataCopy returned -25300
+1970-01-01 08:17:02.835916+0800 bluetoothd[20:264] [Server.Security] _BTKCGetDataCopy returned -25300
+1970-01-01 08:17:02.875736+0800 bluetoothd[20:264] [Server.Security] _BTKCGetDataCopy returned -25300
+1970-01-01 08:17:02.900449+0800 bluetoothd[20:264] [Server.Security] _BTKCGetDataCopy returned -25300
+1970-01-01 08:17:02.924838+0800 bluetoothd[20:264] [Server.Security] _BTKCGetDataCopy returned -25300
+1970-01-01 08:17:21.953109+0800 mediaserverd[111:1097] __WiFiManagerClientAddDevice: for device [en0] using server port [39427]
+wifi: a scan of 36 channels is over (0): 5 access points to read, 3 on 2.4 GHz and 2 on 5 GHz (0 of them on DFS channels), 5 of them kept from the last 120 s
+wifi: a scan of 9 channels is over (0): 5 access points to read, 3 on 2.4 GHz and 2 on 5 GHz (0 of them on DFS channels), 5 of them kept from the last 120 s
+var_store: saving into slot 0 (slot 1 holds generation 16)
+wifi: a scan of 36 channels is over (0): 5 access points to read, 3 on 2.4 GHz and 2 on 5 GHz (0 of them on DFS channels), 5 of them kept from the last 120 s
+wifi: a scan of 36 channels is over (0): 5 access points to read, 3 on 2.4 GHz and 2 on 5 GHz (0 of them on DFS channels), 5 of them kept from the last 120 s
+1970-01-01 08:17:29.285736+0800 SpringBoard[9:1180] __WiFiManagerClientAddDevice: for device [en0] using server port [78107]
+1970-01-01 08:17:29.303637+0800 SpringBoard[9:1177] __WiFiManagerClientAddDevice: for device [en0] using server port [112899]
+1970-01-01 08:17:29.304187+0800 SpringBoard[9:1156] __WiFiManagerClientAddDevice: for device [en0] using server port [112647]
+1970-01-01 08:17:30.458726+0800 SpringBoard[9:239] __WiFiManagerClientAddDevice: for device [en0] using server port [164611]
+1970-01-01 08:17:32.791712+0800 bluetoothd[20:1081] [Server.BTDaemon] coexChanged a2dp:0 hfp:0 isoPipe:0 BTStreaming:0 wifi:WiFi State: powerState-on, associated-Unassociated, 2.4GHz critical-No critical(UCM):0
+1970-01-01 08:17:33.717183+0800 SpringBoard[9:1176] __WiFiManagerClientAddDevice: for device [en0] using server port [239363]
+1970-01-01 08:17:33.717494+0800 SpringBoard[9:815] __WiFiManagerClientAddDevice: for device [en0] using server port [191491]
+wifi: a scan of 36 channels is over (0): 5 access points to read, 3 on 2.4 GHz and 2 on 5 GHz (0 of them on DFS channels), 5 of them kept from the last 120 s
+1970-01-01 08:17:37.069442+0800 bluetoothd[20:488] [Server.BTDaemon] coexChanged a2dp:0 hfp:0 isoPipe:0 BTStreaming:0 wifi:WiFi State: powerState-on, associated-Unassociated, 2.4GHz critical-No critical(UCM):0
+wifi: a scan of 36 channels is over (0): 5 access points to read, 3 on 2.4 GHz and 2 on 5 GHz (0 of them on DFS channels), 5 of them kept from the last 120 s
+var_store: slot 0: generation 17, 15418 entries, 168753984 bytes, crc c588b6e6
+var_store: 0 entries and 0 bytes of it were written since the last save (18446744071910946550 seconds ago)
+var_store: 41200 blocks into the flash, 0 left alone (they held this already)
+wifi: a scan of 36 channels is over (0): 5 access points to read, 3 on 2.4 GHz and 2 on 5 GHz (0 of them on DFS channels), 5 of them kept from the last 120 s
+wifi: a scan of 36 channels is over (0): 5 access points to read, 3 on 2.4 GHz and 2 on 5 GHz (0 of them on DFS channels), 5 of them kept from the last 120 s

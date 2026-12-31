@@ -3611,3 +3611,76 @@ wifi: UNCLEAN PCIe DMA OWNERSHIP; loader return halted, cold recovery required
 3. payload：按字节替换 cmdline 里的 `modem_fw_base=<旧>` → `<新>`（`_mkcmd.py` 因长度断言太严
    在这类场景会误报，直接 `bytes.replace` 更稳，两者等长）
 - 产物：`system-sdx55-cn3.apfs`（2,734,755,840B）、`itn-cn4.bin`（44,168,064B）
+
+
+---
+
+## §79 2026-12-29 持久化：给 UEFI 注入 UFSDxe（v1→v4，用户睡了继续盲试）
+
+### 79.1 目标与背景
+- `/private/var` 是内存盘（hk_data=2），重启丢 app/Wi-Fi。真持久化的硬前提：UEFI 里要有
+  BlockIo / PartitionInfo 句柄（loader 的 block_start 靠 `EFI_PARTITION_INFO_GUID` 填 part[]）。
+- 本机 loader 内嵌的 FD（`inner FV`，98 个文件）**没有 UFSDxe**（也没有 UFSDxe 被 APRIORI 引用）。
+  FV 实为 `mu-hakios` 的 `rivena` 平台构建（字符串 `/root/work/mu-hakios/.../rivenaPkg`，
+  uefipil.cfg 写着「基于 alioth 的版本，唯一改动清空 [AUTO]」）。
+- 方案：把设备对应的 UFSDxe.efi 作为 FFS 文件追加进内层 FV（`work/inject_ufsdxe*.py`：
+  追加 FFS → 扩 FV blockmap → 重新 LZMA → 重建外层 section/file2/outer FV → gzip+boot 头）。
+
+### 79.2 v1 失败（已定位并修好）：LZMA header 的 usize 字段
+- Python lzma FORMAT_ALONE 把 `stream[5:13]` 写成 0xFFFFFFFFFFFFFFFF（unknown size）。
+- EDK2 `LzmaUefiDecompressGetInfo` 把它当解压后大小读 → > MAX_UINT32 → RETURN_UNSUPPORTED
+  → 屏幕 `Decompress GetInfo Failed - Unsupported` / `Failed to decompress FV!`。
+- 修法：压完把 `stream[5:13]` 写成真实解压大小（0x6b1008）；liblzma 的 EOS 标记保留。
+
+### 79.3 v2 失败（本次已定位根因）：UFSDxe 里 16B/20B 结构体 ABI 不一致踩栈
+- 镜像 `work/loader-ufs2.img`（kebab UFSDxe b7c9cfbb… + 官方 18B depex `PUSH f4e5c7d0…; END`）。
+  刷入后 UEFI 解压成功、启动进 UFSDxe ✓，但 Data abort：
+  ESR 0x96000005，FAR 0x40000413，ELR/LR = base+0xd7e4（`ldrb w11,[x19,#0x412]`），
+  x19=0x40000001（[x19+0x412]=FAR 印证），stack 返回地址 0xd784 链。
+- 调用链：0x8850→0x87c0→0x90a0→0xd784；0xd784 调 0x14094（x0=ctx+0x48）。
+- **根因**：0x14094 用 LocateProtocol(gEfiPlatformInfoProtocolGuid=157a5c45-…-822fee5fe599)
+  → 调 protocol->GetPlatformInfo(iface, buf)。
+  - 该函数是 kebab **旧头文件**编译的：以为 `EFI_PLATFORMINFO_PLATFORM_INFO_TYPE` 只有 16 字节
+    （无 OEMVariantID），栈帧 0x30，**buf=sp**、`str x19,[sp,#0x10]`；
+  - 我们 FV 里的 PlatformInfoDxe 写满 20 字节（offset 0x10=OEMVariantID=**0x40000001**）
+    → 把保存的 x19 槽覆盖成 0x40000001 → ret 恢复 x19 成垃圾 → 0xd7e4 `ldr [x19+0x412]` 崩。
+  - 佐证：alioth 的 UFSDxe（sha 89ad5ce8…）同函数编译较新：帧 0x40，buf=sp+8，x19 在 [sp+0x20]，
+    x29/x30 在 [sp+0x30]（放得下 20B）；并且平台枚举阈值 `cmp w8,#0x34`（新枚举）而非 #0x22。
+    lemonade/lisa 的函数也是 0x40 帧同布局。
+- 为什么我们 FV 的 PlatformInfoDxe 写 20 字节：它 protocol Version=0x20000，
+  GetPlatformInfo 内部调 DAL 方法（[obj+8]+0x70）填结构——实测把 0x40000001 写到了 +0x10。
+
+### 79.4 v3 尝试（打补丁后仍未见 4EE0，手机挂住）
+- `work/UFSDxe_kebab_p3.efi`：只改 0x14094 的 9 条指令，把窗口放大：
+  帧 0x60；buf 仍=sp（0x30 空间）；iface 槽 sp+0x30（`add x2,sp,#0x30` / `ldr x0,[sp,#0x30]`）；
+  x19 存 sp+0x40；x29/x30 存 sp+0x50；对应 ldp/ldr/add sp 全改。
+- `work/loader-ufs3.img` 刷入 recovery、`fastboot reboot` 后：轮询 150s+ 无 18D1/4EE0/05C6 枚举。
+  设备疑似又崩（看不到屏，用户睡了），也进不了 fastboot（需实体按键）。
+- 待查：v3 挂在哪。可能 a) 修完这一处还有其它 16/20B ABI 踩栈/不兼容；b) kebab UFSDxe 与
+  rivena 的 UFS 配置（gear/时钟）不配；c) 其它。
+
+### 79.5 v4 已备好（等手机回 fastboot）：alioth UFSDxe（同源新编译）
+- 既然 FV 本就是 alioth 底包，**alioth 的 UFSDxe（118,784B, sha 89ad5ce8…）才是原配**。
+- 下载到 `work/dl_alioth_QcomPkg_Drivers_UFSDxe_UFSDxe.efi`，depex 用 alioth 官方 36 字节：
+  `02 D0C7E5F4…763238  02 6B305FFA…04EC30  03 08`
+  = PUSH gSMEM(f4e5c7d0…) PUSH gQcomSpmi(fa5f306b…) AND END。
+  （两个 GUID 在我们 FV 里都有引用，协议提供者存在。）
+- `work/loader-ufs4.img`（1,835,008B，脚本 `work/inject_ufsdxe4.py`）已生成、未刷。
+- 刷机后预期：~75–150s 出现 18D1:4EE0 → `fb_libusb.py log` 看 `ufs:` 行 →
+  再 `fb_libusb.py flash loader-ufs4.img baseline/system.apfs work/itn-persist.bin`。
+
+### 79.6 手机现状（2026-12-29 14:10）
+- 刷了 v3 后已重启→无枚举（挂住）；用户睡前授权：可自行 fastboot 刷机/重启（无屏只能看 USB 枚举）。
+- Windows 侧后台在轮询 USB（25 分钟）；若用户醒来：让其长按电源重启进 fastboot（或拍下崩溃屏）。
+
+### 79.7 14:49 补记：自动值守脚本 autopilot.ps1
+- v3 刷入后 13:56→14:48 始终无任何 18D1/05C6 枚举（含 25 分钟后台轮询 14:06–14:31），
+  判定设备停在崩溃屏（Exception ASSERT 死循环，watchdog 未咬）。物理上只能等用户按键重进 fastboot。
+- `work/autopilot.ps1`（后台跑 3 小时，14:48:46 起）：检测 18D1:D00D → `fastboot flash recovery loader-ufs4.img`
+  → `fastboot reboot` → 等 4EE0（300s）→ `fb_libusb.py log work/v4_s1_log.txt`
+  → 若日志不含 `no partition information` → `fb_libusb.py flash loader-ufs4.img baseline/system.apfs work/itn-persist.bin`
+  → 等 4EE0 回来（600s）→ `fb_libusb.py log work/v4_s2_log.txt`。全程写 `work/autopilot.log`。
+- 踩坑：PowerShell 函数参数不能叫 `$pid`（只读自动变量），改用 `$devpid`。
+- 校验：v4 镜像 LZMA usize=0x6b1008、最后文件 0x6905e0（GUID 0d35cd8e…，UI "UFSDxe"，state 0xF8），
+  depex `02 d0c7e5f4… 02 fa5f306b… 03 08`（SMEM AND SPMI），PE32 118784B md5 89116dc8… ✓；
+  FV 里 SPMI 引用：SPMI.efi/PmicDxe/AdcDxe；SMEM 引用：SmemDxe/DALSys/BdsDxe。

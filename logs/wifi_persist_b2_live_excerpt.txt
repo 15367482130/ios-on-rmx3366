@@ -1,0 +1,36 @@
+wifi: the radio (QCA6390, PCIe) is being brought up beside the system's start (wifi=1)
+var_store: slot 1: generation 10 of 1798605663 seconds, 15297 entries, 137204896 bytes
+wifi: the radio's PCIe link is up, 100 ms in; now the driver
+wifi: wifi_irq: THE RADIO'S SMMU CONTEXT GETS AN ENTRY for the GIC's register that raises an interrupt (0x17a10040), as a device's page
+wifi: wifi_irq: the radio raises its interrupt vector v by writing 800 + v at 0xa4000040
+wifi: THE RADIO IS UP, 1.9 s after the kernel began on it
+wifi: no network to join was given (fw-wifi/network, see the README): the radio waits to be asked
+var_store: 6362 directories, 2370 files (134729236 bytes), 2 links back in /private/var
+var_store: watching: the volume is saved when the run ends, and in between
+net_test: wifi: en0 is there after 0.0 s
+wifi: a scan of 36 channels is over (0): 4 access points to read, 3 on 2.4 GHz and 1 on 5 GHz (0 of them on DFS channels), 4 of them kept from the last 120 s
+wifi: a scan of 2 channels is over (0): 4 access points to read, 3 on 2.4 GHz and 1 on 5 GHz (0 of them on DFS channels), 4 of them kept from the last 120 s
+1970-01-01 08:10:24.588483+0800 SpringBoard[9:732] __WiFiManagerClientAddDevice: for device [en0] using server port [100355]
+1970-01-01 08:10:24.613103+0800 SpringBoard[9:908] __WiFiManagerClientAddDevice: for device [en0] using server port [101379]
+1970-01-01 08:10:24.614939+0800 SpringBoard[9:731] __WiFiManagerClientAddDevice: for device [en0] using server port [101891]
+wifi: a scan of 36 channels is over (0): 4 access points to read, 3 on 2.4 GHz and 1 on 5 GHz (0 of them on DFS channels), 4 of them kept from the last 120 s
+1970-01-01 08:10:26.145971+0800 mediaserverd[114:1081] [va_utils ]       StandardUtilities.h:932   IORegistryEntryFromPath IODeviceTree:/product/audio returned MACH_PORT_NULL (i.e. failed).
+1970-01-01 08:10:26.326440+0800 mediaserverd[114:1081] [va_utils ]       StandardUtilities.h:932   IORegistryEntryFromPath IODeviceTree:/product/audio returned MACH_PORT_NULL (i.e. failed).
+1970-01-01 08:10:26.509309+0800 mediaserverd[114:1087] __WiFiManagerClientAddDevice: for device [en0] using server port [39683]
+1970-01-01 08:10:27.308237+0800 SpringBoard[9:236] __WiFiManagerClientAddDevice: for device [en0] using server port [137219]
+var_store: saving into slot 0 (slot 1 holds generation 10)
+wifi: a scan of 36 channels is over (0): 4 access points to read, 3 on 2.4 GHz and 1 on 5 GHz (0 of them on DFS channels), 4 of them kept from the last 120 s
+1970-01-01 08:10:30.632289+0800 SpringBoard[9:1240] __WiFiManagerClientAddDevice: for device [en0] using server port [241667]
+1970-01-01 08:10:30.636703+0800 SpringBoard[9:1295] __WiFiManagerClientAddDevice: for device [en0] using server port [240899]
+wifi: a scan of 36 channels is over (0): 4 access points to read, 3 on 2.4 GHz and 1 on 5 GHz (0 of them on DFS channels), 4 of them kept from the last 120 s
+wifi: a scan of 36 channels is over (0): 4 access points to read, 3 on 2.4 GHz and 1 on 5 GHz (0 of them on DFS channels), 4 of them kept from the last 120 s
+wifi: a scan of 9 channels is over (0): 4 access points to read, 3 on 2.4 GHz and 1 on 5 GHz (0 of them on DFS channels), 4 of them kept from the last 120 s
+var_store: slot 0: generation 11, 15231 entries, 132407512 bytes, crc 1d0ce2a6
+var_store: 0 entries and 0 bytes of it were written since the last save (18446744071910946594 seconds ago)
+var_store: 32327 blocks into the flash, 0 left alone (they held this already)
+wifi: a scan of 36 channels is over (0): 4 access points to read, 3 on 2.4 GHz and 1 on 5 GHz (0 of them on DFS channels), 4 of them kept from the last 120 s
+wifi: a scan of 11 channels is over (0): 4 access points to read, 3 on 2.4 GHz and 1 on 5 GHz (0 of them on DFS channels), 4 of them kept from the last 120 s
+wifi: a scan of 25 channels is over (0): 4 access points to read, 3 on 2.4 GHz and 1 on 5 GHz (0 of them on DFS channels), 4 of them kept from the last 120 s
+wifi: a scan of 9 channels is over (0): 4 access points to read, 3 on 2.4 GHz and 1 on 5 GHz (0 of them on DFS channels), 4 of them kept from the last 120 s
+wifi: a scan of 36 channels is over (0): 4 access points to read, 3 on 2.4 GHz and 1 on 5 GHz (0 of them on DFS channels), 4 of them kept from the last 120 s
+1970-01-01 08:10:52.327003+0800 SpringBoard[9:1206] __WiFiManagerClientAddDevice: for device [en0] using server port [149271]
